@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexro CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09090b;--bg2:#111113;--card:#18181b;--border:#27272a;--text:#fafafa;--muted:#71717a;--accent:#6366f1;--accent2:#818cf8;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--blue:#3b82f6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column}
+
+/* Top bar */
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:var(--bg2);border-bottom:1px solid var(--border)}
+.logo{font-weight:800;font-size:1.1em}.logo span{color:var(--accent2)}
+.top-status{display:flex;align-items:center;gap:8px;font-size:.8em;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%}
+.dot.on{background:var(--red);box-shadow:0 0 6px var(--red);animation:pulse 1.5s infinite}
+.dot.off{background:var(--muted)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Tabs */
+.tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);padding:0 12px}
+.tab{padding:10px 20px;font-size:.82em;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent2);border-bottom-color:var(--accent2)}
+
+/* Panels */
+.panel{flex:1;overflow-y:auto;display:none;padding:20px}
+.panel.active{display:block}
+
+/* Common */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:12px}
+.card-title{font-size:.75em;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent2);margin-bottom:10px}
+input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:.85em;font-family:inherit;outline:none;margin-bottom:8px}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical}
+.btn{padding:10px 20px;border-radius:8px;border:none;font-weight:700;font-size:.82em;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-accent:hover{background:var(--accent2)}
+.btn-green{background:var(--green);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.btn-ghost{background:var(--bg2);color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.tag{display:inline-block;font-size:.68em;padding:3px 8px;border-radius:4px;font-weight:600}
+.tag-high{background:rgba(239,68,68,.15);color:var(--red)}
+.tag-med{background:rgba(234,179,8,.15);color:var(--yellow)}
+.tag-low{background:rgba(34,197,94,.15);color:var(--green)}
+.tag-info{background:rgba(99,102,241,.15);color:var(--accent2)}
+
+/* Transcript */
+.transcript-body{max-height:300px;overflow-y:auto;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px}
+.t-line{padding:4px 0;font-size:.82em;border-bottom:1px solid rgba(255,255,255,.02);line-height:1.5}
+.t-line .t-time{color:var(--muted);font-size:.72em;font-family:'SF Mono',monospace;margin-right:6px}
+.t-live{font-style:italic;color:var(--accent2);opacity:.6;font-size:.82em;min-height:20px}
+.t-empty{color:var(--muted);text-align:center;padding:30px;font-size:.85em}
+
+/* Audit */
+.score-ring{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2em;font-weight:900;margin:0 auto 12px}
+.issue-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.issue-sev{flex-shrink:0;margin-top:2px}
+.issue-text{font-size:.85em;line-height:1.5}
+.issue-fix{font-size:.75em;color:var(--green);margin-top:2px}
+
+/* Meetings */
+.meeting-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.meeting-info{flex:1}
+.meeting-client{font-weight:700;font-size:.9em}
+.meeting-meta{font-size:.75em;color:var(--muted);margin-top:2px}
+
+/* Leads */
+.lead-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.lead-name{font-weight:600;font-size:.88em}
+.lead-detail{font-size:.75em;color:var(--muted)}
+.lead-opp{font-size:.72em;color:var(--yellow);margin-top:2px}
+
+/* Prompt */
+.prompt-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:.78em;font-family:'SF Mono',monospace;line-height:1.6;max-height:250px;overflow-y:auto;white-space:pre-wrap;margin-bottom:8px}
+
+@media(max-width:768px){.row{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="logo">nexro <span>crm</span></div>
+  <div class="top-status">
+    <div class="dot off" id="mic-dot"></div>
+    <span id="mic-status">Mic off</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('calls',this)">Calls</div>
+  <div class="tab" onclick="switchTab('audit',this)">Audit</div>
+  <div class="tab" onclick="switchTab('meetings',this)">Meetings</div>
+  <div class="tab" onclick="switchTab('leads',this)">Find Leads</div>
+</div>
+
+<!-- ══ CALLS TAB ══ -->
+<div class="panel active" id="panel-calls">
+  <div class="row">
+    <div style="flex:2">
+      <div class="card">
+        <div class="card-title">Live Transcript</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <button class="btn btn-red" id="rec-btn" onclick="toggleRec()" style="flex:none">Start Listening</button>
+          <button class="btn btn-ghost" onclick="clearTranscript()" style="flex:none">Clear</button>
+          <button class="btn btn-green" onclick="autoFill()" style="flex:none">Auto-Fill Notes</button>
+        </div>
+        <div class="transcript-body" id="t-body">
+          <div class="t-empty" id="t-empty">Put your phone on speaker and hit Start Listening</div>
+        </div>
+        <div class="t-live" id="t-live"></div>
+      </div>
+    </div>
+    <div style="flex:1">
+      <div class="card">
+        <div class="card-title">Client Notes</div>
+        <input id="n-biz" placeholder="Business name">
+        <input id="n-contact" placeholder="Contact name">
+        <input id="n-phone" placeholder="Phone / email">
+        <input id="n-type" placeholder="Business type (plumber, salon...)">
+        <input id="n-location" placeholder="Location">
+        <textarea id="n-services" rows="2" placeholder="Services they offer"></textarea>
+        <textarea id="n-issues" rows="2" placeholder="Current website problems"></textarea>
+        <textarea id="n-wants" rows="2" placeholder="What they want"></textarea>
+        <input id="n-url" placeholder="Current website URL">
+        <select id="n-budget">
+          <option value="">Select package...</option>
+          <option>Starter ($500)</option>
+          <option>Growth ($700)</option>
+          <option>Premium ($1,000)</option>
+          <option>Undecided</option>
+        </select>
+        <textarea id="n-extra" rows="2" placeholder="Extra notes"></textarea>
+      </div>
+      <div class="card">
+        <div class="card-title">AI Website Prompt</div>
+        <div class="prompt-box" id="prompt-box">Fill notes and click Generate</div>
+        <div class="row">
+          <button class="btn btn-accent" onclick="genPrompt()">Generate Prompt</button>
+          <button class="btn btn-ghost" onclick="copyPrompt()">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ AUDIT TAB ══ -->
+<div class="panel" id="panel-audit">
+  <div class="card" style="max-width:700px;margin:0 auto">
+    <div class="card-title">Website Auditor</div>
+    <p style="font-size:.85em;color:var(--muted);margin-bottom:12px">Enter a client's website URL and we'll tell you everything that's wrong with it.</p>
+    <div class="row">
+      <input id="audit-url" placeholder="www.theirwebsite.com" style="margin:0">
+      <button class="btn btn-accent" onclick="runAudit()" id="audit-btn" style="flex:none">Audit Site</button>
+    </div>
+  </div>
+  <div id="audit-results" style="max-width:700px;margin:20px auto"></div>
+</div>
+
+<!-- ══ MEETINGS TAB ══ -->
+<div class="panel" id="panel-meetings">
+  <div class="row">
+    <div>
+      <div class="card">
+        <div class="card-title">Schedule a Meeting</div>
+        <input id="m-client" placeholder="Client name">
+        <div class="row">
+          <input id="m-date" type="date">
+          <input id="m-time" type="time">
+        </div>
+        <input id="m-phone" placeholder="Phone number">
+        <textarea id="m-notes" rows="2" placeholder="Meeting notes / agenda"></textarea>
+        <button class="btn btn-accent" onclick="addMeeting()">Schedule Meeting</button>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">Upcoming Meetings</div>
+        <div id="meetings-list"><div class="t-empty">No meetings scheduled</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LEADS TAB ══ -->
+<div class="panel" id="panel-leads">
+  <div class="card">
+    <div class="card-title">Find Local Businesses</div>
+    <p style="font-size:.85em;color:var(--muted);margin-bottom:12px">Search for businesses near you. We'll find ones without websites or with bad ones — your next clients.</p>
+    <div class="row">
+      <input id="lead-query" placeholder='e.g. "plumber Methow Valley" or "hair salon Winthrop WA"' style="margin:0">
+      <button class="btn btn-accent" onclick="scanLeads()" id="scan-btn" style="flex:none">Scan</button>
+    </div>
+  </div>
+  <div id="leads-results"></div>
+  <div class="card" style="margin-top:12px">
+    <div class="card-title">Saved Leads</div>
+    <div id="saved-leads"><div class="t-empty">No leads saved yet. Scan for businesses above.</div></div>
+  </div>
+</div>
+
+<script>
+function switchTab(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'meetings') loadMeetings();
+  if (id === 'leads') loadSavedLeads();
+}
+
+// ═══════════════════════════════════════
+// SPEECH RECOGNITION
+// ═══════════════════════════════════════
+let rec = null, isRec = false, lines = [], startT = 0;
+
+function toggleRec() { isRec ? stopRec() : startRec(); }
+
+function startRec() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Use Chrome for speech recognition'); return; }
+  rec = new SR();
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.lang = 'en-US';
+  startT = Date.now();
+
+  rec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) {
+        const s = Math.floor((Date.now()-startT)/1000);
+        const ts = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+        lines.push({time:ts, text:t.trim()});
+        addLine(ts, t.trim());
+        document.getElementById('t-live').textContent = '';
+      } else { interim += t; }
+    }
+    if (interim) document.getElementById('t-live').textContent = interim;
+  };
+  rec.onerror = e => { if (e.error !== 'no-speech') console.error(e.error); };
+  rec.onend = () => { if (isRec) try{rec.start()}catch(e){} };
+  rec.start();
+  isRec = true;
+  document.getElementById('rec-btn').textContent = 'Stop';
+  document.getElementById('rec-btn').style.background = '#333';
+  document.getElementById('mic-dot').className = 'dot on';
+  document.getElementById('mic-status').textContent = 'Listening...';
+  document.getElementById('t-empty').style.display = 'none';
+}
+
+function stopRec() {
+  if (rec) rec.stop();
+  isRec = false;
+  document.getElementById('rec-btn').textContent = 'Start Listening';
+  document.getElementById('rec-btn').style.background = '';
+  document.getElementById('mic-dot').className = 'dot off';
+  document.getElementById('mic-status').textContent = `${lines.length} lines captured`;
+  document.getElementById('t-live').textContent = '';
+}
+
+function addLine(time, text) {
+  const body = document.getElementById('t-body');
+  const div = document.createElement('div');
+  div.className = 't-line';
+  div.innerHTML = `<span class="t-time">${time}</span>${text}`;
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+}
+
+function clearTranscript() {
+  lines = [];
+  document.getElementById('t-body').innerHTML = '<div class="t-empty" id="t-empty">Put your phone on speaker and hit Start Listening</div>';
+  document.getElementById('t-live').textContent = '';
+}
+
+// ═══════════════════════════════════════
+// AUTO-FILL
+// ═══════════════════════════════════════
+function autoFill() {
+  const full = lines.map(l => l.text).join(' ').toLowerCase();
+  const ph = full.match(/\d{3}[\s.-]?\d{3}[\s.-]?\d{4}/);
+  if (ph) document.getElementById('n-phone').value = ph[0];
+  const em = full.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+  if (em && !document.getElementById('n-phone').value) document.getElementById('n-phone').value = em[0];
+
+  const types = {plumb:'Plumber',salon:'Salon',hair:'Salon',restaurant:'Restaurant',dent:'Dentist',contractor:'Contractor',landscap:'Landscaping',roof:'Roofing',clean:'Cleaning',hvac:'HVAC',auto:'Auto Shop'};
+  for (const [k,v] of Object.entries(types)) { if (full.includes(k) && !document.getElementById('n-type').value) { document.getElementById('n-type').value = v; break; } }
+
+  const issues = [];
+  if (full.includes('slow')||full.includes('loading')) issues.push('Slow loading');
+  if (full.includes('mobile')||full.includes('phone')) issues.push('Not mobile-friendly');
+  if (full.includes('old')||full.includes('outdated')||full.includes('dated')) issues.push('Outdated design');
+  if (full.includes('book')||full.includes('appointment')) issues.push('No online booking');
+  if (full.includes('google')||full.includes('search')||full.includes('seo')) issues.push('Bad SEO');
+  if (issues.length && !document.getElementById('n-issues').value) document.getElementById('n-issues').value = issues.join(', ');
+
+  if (!document.getElementById('n-extra').value && lines.length)
+    document.getElementById('n-extra').value = lines.slice(0,15).map(l=>`[${l.time}] ${l.text}`).join('\n');
+}
+
+// ═══════════════════════════════════════
+// PROMPT GENERATOR
+// ═══════════════════════════════════════
+function genPrompt() {
+  const g = id => document.getElementById(id).value;
+  const p = `You are a professional web designer. Build a complete, modern, single-page website.
+
+BUSINESS: ${g('n-biz')||'[Name]'}
+TYPE: ${g('n-type')||'[Type]'}
+LOCATION: ${g('n-location')||''}
+CONTACT: ${g('n-contact')||''} | ${g('n-phone')||''}
+CURRENT SITE: ${g('n-url')||'None'}
+
+SERVICES: ${g('n-services')||'[Ask client]'}
+
+PROBLEMS WITH CURRENT SITE: ${g('n-issues')||'None listed'}
+
+WHAT THEY WANT: ${g('n-wants')||'Modern redesign'}
+
+PACKAGE: ${g('n-budget')||'Undecided'}
+
+REQUIREMENTS:
+- Dark modern theme, Inter font
+- Mobile-first responsive
+- Fast loading, single HTML file with inline CSS
+- Clear CTA buttons (call, book, contact)
+- Service cards, testimonials, about section
+- SEO meta tags
+- Professional and visually impressive
+
+${g('n-extra')?'NOTES FROM CALL:\n'+g('n-extra'):''}
+
+Build the complete HTML file. Make it production-ready.`;
+  document.getElementById('prompt-box').textContent = p;
+}
+
+function copyPrompt() {
+  navigator.clipboard.writeText(document.getElementById('prompt-box').textContent);
+  event.target.textContent = 'Copied!';
+  setTimeout(() => event.target.textContent = 'Copy', 2000);
+}
+
+// ═══════════════════════════════════════
+// WEBSITE AUDIT
+// ═══════════════════════════════════════
+async function runAudit() {
+  const url = document.getElementById('audit-url').value;
+  if (!url) return;
+  const btn = document.getElementById('audit-btn');
+  btn.textContent = 'Scanning...'; btn.disabled = true;
+
+  try {
+    const resp = await fetch('/api/audit', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    const d = await resp.json();
+
+    if (d.error) { document.getElementById('audit-results').innerHTML = `<div class="card"><p style="color:var(--red)">${d.error}</p></div>`; return; }
+
+    const colors = {A:'var(--green)',B:'var(--blue)',C:'var(--yellow)',D:'#f97316',F:'var(--red)'};
+    const ringColor = colors[d.grade]||'var(--muted)';
+
+    let html = `<div class="card" style="text-align:center">
+      <div class="score-ring" style="border:4px solid ${ringColor};color:${ringColor}">${d.grade}</div>
+      <div style="font-size:1.4em;font-weight:800">${d.score}/100</div>
+      <div style="font-size:.82em;color:var(--muted);margin-top:4px">${d.issue_count} issue${d.issue_count!==1?'s':''} found</div>
+      <div style="font-size:.75em;color:var(--muted);margin-top:4px">Load time: ${d.info?.load_time||'?'}s | Size: ${d.info?.page_size_kb||'?'}KB</div>
+    </div>`;
+
+    if (d.issues.length) {
+      html += '<div class="card"><div class="card-title">Issues Found</div>';
+      d.issues.forEach(i => {
+        const cls = i.severity==='high'?'tag-high':i.severity==='medium'?'tag-med':'tag-low';
+        html += `<div class="issue-item">
+          <span class="tag ${cls} issue-sev">${i.severity}</span>
+          <div><div class="issue-text">${i.issue}</div><div class="issue-fix">Fix: ${i.fix}</div></div>
+        </div>`;
+      });
+      html += '</div>';
+    }
+
+    // Score breakdown
+    if (d.scores) {
+      html += '<div class="card"><div class="card-title">Score Breakdown</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">';
+      for (const [k,v] of Object.entries(d.scores)) {
+        const c = v>=80?'var(--green)':v>=50?'var(--yellow)':'var(--red)';
+        html += `<div style="text-align:center;padding:8px;background:var(--bg);border-radius:6px">
+          <div style="font-size:1.2em;font-weight:800;color:${c}">${v}</div>
+          <div style="font-size:.65em;color:var(--muted);text-transform:capitalize">${k.replace('_',' ')}</div>
+        </div>`;
+      }
+      html += '</div></div>';
+    }
+
+    document.getElementById('audit-results').innerHTML = html;
+  } catch(e) {
+    document.getElementById('audit-results').innerHTML = `<div class="card"><p style="color:var(--red)">Error: ${e.message}</p></div>`;
+  } finally { btn.textContent = 'Audit Site'; btn.disabled = false; }
+}
+
+// ═══════════════════════════════════════
+// MEETINGS
+// ═══════════════════════════════════════
+async function addMeeting() {
+  const g = id => document.getElementById(id).value;
+  await fetch('/api/meetings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client:g('m-client'),date:g('m-date'),time:g('m-time'),phone:g('m-phone'),notes:g('m-notes')})});
+  ['m-client','m-date','m-time','m-phone','m-notes'].forEach(id=>document.getElementById(id).value='');
+  loadMeetings();
+}
+
+async function loadMeetings() {
+  const resp = await fetch('/api/meetings');
+  const meetings = await resp.json();
+  const el = document.getElementById('meetings-list');
+  if (!meetings.length) { el.innerHTML = '<div class="t-empty">No meetings scheduled</div>'; return; }
+  let html = '';
+  meetings.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  meetings.forEach(m => {
+    const statusTag = m.status==='completed'?'<span class="tag tag-low">Done</span>':'<span class="tag tag-info">Scheduled</span>';
+    html += `<div class="meeting-item">
+      <div class="meeting-info">
+        <div class="meeting-client">${m.client} ${statusTag}</div>
+        <div class="meeting-meta">${m.date} at ${m.time} | ${m.phone||'No phone'}</div>
+        ${m.notes?`<div class="meeting-meta">${m.notes}</div>`:''}
+      </div>
+      <div style="display:flex;gap:4px">
+        ${m.status!=='completed'?`<button class="btn btn-green" style="padding:6px 10px;font-size:.7em" onclick="completeMeeting(${m.id})">Done</button>`:''}
+        <button class="btn btn-ghost" style="padding:6px 10px;font-size:.7em" onclick="deleteMeeting(${m.id})">Delete</button>
+      </div>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+async function completeMeeting(id) { await fetch('/api/meetings/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}); loadMeetings(); }
+async function deleteMeeting(id) { await fetch('/api/meetings/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}); loadMeetings(); }
+
+// ═══════════════════════════════════════
+// LEAD SCANNER
+// ═══════════════════════════════════════
+async function scanLeads() {
+  const q = document.getElementById('lead-query').value;
+  if (!q) return;
+  const btn = document.getElementById('scan-btn');
+  btn.textContent = 'Scanning...'; btn.disabled = true;
+
+  try {
+    const resp = await fetch('/api/scan-leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})});
+    const d = await resp.json();
+    if (d.error) { document.getElementById('leads-results').innerHTML = `<div class="card"><p style="color:var(--red)">${d.error}</p></div>`; return; }
+
+    let html = `<div class="card" style="text-align:center">
+      <div style="font-size:1.2em;font-weight:800">${d.total} businesses found</div>
+      <div style="font-size:.82em;color:var(--muted)">${d.no_website} without own website (hot leads) | ${d.has_website} with website (potential redesign)</div>
+    </div>`;
+
+    d.leads.forEach(l => {
+      const isHot = !l.has_website;
+      const tagClass = isHot ? 'tag-high' : 'tag-med';
+      const tagText = isHot ? 'NO WEBSITE' : 'HAS WEBSITE';
+      html += `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="lead-name">${l.name}</div>
+            <div class="lead-detail">${l.url||'No website found'}</div>
+            <div class="lead-opp">${l.opportunity}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="tag ${tagClass}">${tagText}</span>
+            ${l.url?`<button class="btn btn-ghost" style="padding:6px 10px;font-size:.7em" onclick="auditFromLead('${l.url}')">Audit</button>`:''}
+            <button class="btn btn-accent" style="padding:6px 10px;font-size:.7em" onclick="saveLead('${l.name.replace(/'/g,"\\'")}','${(l.url||'').replace(/'/g,"\\'")}')">Save Lead</button>
+          </div>
+        </div>
+      </div>`;
+    });
+    document.getElementById('leads-results').innerHTML = html;
+  } catch(e) {
+    document.getElementById('leads-results').innerHTML = `<div class="card"><p style="color:var(--red)">${e.message}</p></div>`;
+  } finally { btn.textContent = 'Scan'; btn.disabled = false; }
+}
+
+function auditFromLead(url) {
+  document.getElementById('audit-url').value = url;
+  document.querySelector('[onclick*="audit"]').click();
+  runAudit();
+}
+
+async function saveLead(name, url) {
+  await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({business:name,website:url,status:'new'})});
+  event.target.textContent = 'Saved!';
+  event.target.disabled = true;
+}
+
+async function loadSavedLeads() {
+  const resp = await fetch('/api/leads');
+  const leads = await resp.json();
+  const el = document.getElementById('saved-leads');
+  if (!leads.length) { el.innerHTML = '<div class="t-empty">No leads saved yet</div>'; return; }
+  let html = '';
+  leads.forEach(l => {
+    html += `<div class="lead-item">
+      <div><div class="lead-name">${l.business}</div><div class="lead-detail">${l.website||'No website'} | ${l.phone||'No phone'}</div></div>
+      <span class="tag tag-info">${l.status}</span>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+// Init
+loadMeetings();
+</script>
+</body>
+</html>
