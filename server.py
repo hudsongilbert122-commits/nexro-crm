@@ -171,16 +171,28 @@ async def audit_website(data: dict):
 # MEETINGS / SCHEDULER
 # ═══════════════════════════════════════
 
+MEETINGS_BACKUP = DATA_DIR / "meetings_backup.json"
+
 def _load_meetings():
     try:
         if MEETINGS_FILE.exists():
             return json.loads(MEETINGS_FILE.read_text())
     except Exception:
-        pass
+        # Try backup if main file is corrupted
+        try:
+            if MEETINGS_BACKUP.exists():
+                data = json.loads(MEETINGS_BACKUP.read_text())
+                MEETINGS_FILE.write_text(json.dumps(data, indent=2))
+                return data
+        except Exception:
+            pass
     return []
 
 def _save_meetings(meetings):
-    MEETINGS_FILE.write_text(json.dumps(meetings, indent=2))
+    # Save to both main file and backup
+    content = json.dumps(meetings, indent=2)
+    MEETINGS_FILE.write_text(content)
+    MEETINGS_BACKUP.write_text(content)
 
 
 @app.get("/api/meetings")

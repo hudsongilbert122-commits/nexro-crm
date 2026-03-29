@@ -111,7 +111,7 @@ textarea{resize:vertical}
           <button class="btn btn-green" onclick="autoFill()" style="flex:none">Auto-Fill Notes</button>
         </div>
         <div class="transcript-body" id="t-body">
-          <div class="t-empty" id="t-empty">Put your phone on speaker and hit Start Listening</div>
+          <div class="t-empty" id="t-empty">Hit "Start Listening" and put your phone on speaker CLOSE to your laptop mic.<br><br>Tips: Phone volume on max. Keep within 1 foot of laptop. Quiet room = better results.</div>
         </div>
         <div class="t-live" id="t-live"></div>
       </div>
@@ -224,10 +224,34 @@ function toggleRec() { isRec ? stopRec() : startRec(); }
 function startRec() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { alert('Use Chrome for speech recognition'); return; }
+
+  // Request mic with max sensitivity
+  navigator.mediaDevices.getUserMedia({
+    audio: {
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: true,
+      channelCount: 1,
+      sampleRate: 48000,
+    }
+  }).then(stream => {
+    // Boost audio gain
+    const ctx = new AudioContext();
+    const source = ctx.createMediaStreamSource(stream);
+    const gainNode = ctx.createGain();
+    gainNode.gain.value = 3.0; // 3x volume boost
+    source.connect(gainNode);
+    const dest = ctx.createMediaStreamDestination();
+    gainNode.connect(dest);
+    window._audioStream = stream;
+    window._audioCtx = ctx;
+  }).catch(() => {});
+
   rec = new SR();
   rec.continuous = true;
   rec.interimResults = true;
   rec.lang = 'en-US';
+  rec.maxAlternatives = 3;
   startT = Date.now();
 
   rec.onresult = e => {
@@ -244,8 +268,16 @@ function startRec() {
     }
     if (interim) document.getElementById('t-live').textContent = interim;
   };
-  rec.onerror = e => { if (e.error !== 'no-speech') console.error(e.error); };
-  rec.onend = () => { if (isRec) try{rec.start()}catch(e){} };
+  rec.onerror = e => {
+    if (e.error === 'no-speech') {
+      // Silently restart — don't stop just because of silence
+      if (isRec) try{rec.start()}catch(x){}
+    } else { console.error('Speech error:', e.error); }
+  };
+  rec.onend = () => {
+    // Restart immediately — don't let gaps happen
+    if (isRec) setTimeout(() => { try{rec.start()}catch(e){} }, 100);
+  };
   rec.start();
   isRec = true;
   document.getElementById('rec-btn').textContent = 'Stop';
@@ -258,6 +290,9 @@ function startRec() {
 function stopRec() {
   if (rec) rec.stop();
   isRec = false;
+  // Clean up audio stream
+  if (window._audioStream) { window._audioStream.getTracks().forEach(t=>t.stop()); }
+  if (window._audioCtx) { window._audioCtx.close(); }
   document.getElementById('rec-btn').textContent = 'Start Listening';
   document.getElementById('rec-btn').style.background = '';
   document.getElementById('mic-dot').className = 'dot off';
@@ -276,7 +311,7 @@ function addLine(time, text) {
 
 function clearTranscript() {
   lines = [];
-  document.getElementById('t-body').innerHTML = '<div class="t-empty" id="t-empty">Put your phone on speaker and hit Start Listening</div>';
+  document.getElementById('t-body').innerHTML = '<div class="t-empty" id="t-empty">Hit "Start Listening" and put your phone on speaker CLOSE to your laptop mic.<br><br>Tips: Phone volume on max. Keep within 1 foot of laptop. Quiet room = better results.</div>';
   document.getElementById('t-live').textContent = '';
 }
 
