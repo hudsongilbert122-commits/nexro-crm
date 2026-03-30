@@ -374,6 +374,128 @@ async def update_lead(data: dict):
     return {"ok": True}
 
 
+# ═══════════════════════════════════════
+# CLIENT PIPELINE
+# ═══════════════════════════════════════
+
+CLIENTS_FILE = DATA_DIR / "clients.json"
+CLIENTS_BACKUP = DATA_DIR / "clients_backup.json"
+
+def _load_clients():
+    try:
+        if CLIENTS_FILE.exists():
+            return json.loads(CLIENTS_FILE.read_text())
+    except Exception:
+        try:
+            if CLIENTS_BACKUP.exists():
+                return json.loads(CLIENTS_BACKUP.read_text())
+        except Exception:
+            pass
+    return []
+
+def _save_clients(clients):
+    content = json.dumps(clients, indent=2)
+    CLIENTS_FILE.write_text(content)
+    CLIENTS_BACKUP.write_text(content)
+
+
+@app.get("/api/clients")
+async def get_clients():
+    return _load_clients()
+
+
+@app.post("/api/clients")
+async def add_client(data: dict):
+    clients = _load_clients()
+    client = {
+        "id": int(time.time() * 1000),
+        "business": data.get("business", ""),
+        "contact": data.get("contact", ""),
+        "phone": data.get("phone", ""),
+        "email": data.get("email", ""),
+        "website": data.get("website", ""),
+        "stage": data.get("stage", "lead"),  # lead → called → mockup → closed → building → delivered → hosting
+        "package": data.get("package", ""),
+        "price": data.get("price", 0),
+        "monthly": data.get("monthly", 0),
+        "notes": data.get("notes", ""),
+        "created": datetime.now(timezone.utc).isoformat(),
+        "updated": datetime.now(timezone.utc).isoformat(),
+    }
+    clients.append(client)
+    _save_clients(clients)
+
+    # Telegram alert for new clients
+    try:
+        msg = f"📋 NEW CLIENT ADDED\n\n{client['business']}\nStage: {client['stage']}\nPackage: {client['package']}\nPrice: ${client['price']}"
+        requests.post(
+            "https://api.telegram.org/bot8214365550:AAEh3kELwvLGgVs4SL8oMEW_XNJK9QSO4yc/sendMessage",
+            json={"chat_id": "7939961929", "text": msg}, timeout=5,
+        )
+    except Exception:
+        pass
+
+    return client
+
+
+@app.post("/api/clients/update")
+async def update_client(data: dict):
+    cid = data.get("id")
+    clients = _load_clients()
+    for c in clients:
+        if c["id"] == cid:
+            for k, v in data.items():
+                if k != "id":
+                    c[k] = v
+            c["updated"] = datetime.now(timezone.utc).isoformat()
+
+            # Telegram alert on stage change
+            if "stage" in data:
+                try:
+                    msg = f"🔄 CLIENT UPDATE\n\n{c['business']}\nStage: {data['stage']}"
+                    requests.post(
+                        "https://api.telegram.org/bot8214365550:AAEh3kELwvLGgVs4SL8oMEW_XNJK9QSO4yc/sendMessage",
+                        json={"chat_id": "7939961929", "text": msg}, timeout=5,
+                    )
+                except Exception:
+                    pass
+    _save_clients(clients)
+    return {"ok": True}
+
+
+@app.post("/api/clients/delete")
+async def delete_client(data: dict):
+    cid = data.get("id")
+    clients = [c for c in _load_clients() if c["id"] != cid]
+    _save_clients(clients)
+    return {"ok": True}
+
+
+@app.get("/api/revenue")
+async def get_revenue():
+    """Calculate total revenue from client pipeline."""
+    clients = _load_clients()
+    total_onetime = sum(c.get("price", 0) for c in clients if c.get("stage") in ("delivered", "hosting"))
+    total_monthly = sum(c.get("monthly", 0) for c in clients if c.get("stage") == "hosting")
+    pipeline_value = sum(c.get("price", 0) for c in clients if c.get("stage") in ("closed", "building"))
+
+    by_stage = {}
+    for c in clients:
+        s = c.get("stage", "lead")
+        if s not in by_stage:
+            by_stage[s] = 0
+        by_stage[s] += 1
+
+    return {
+        "total_earned": total_onetime,
+        "monthly_recurring": total_monthly,
+        "annual_recurring": total_monthly * 12,
+        "pipeline_value": pipeline_value,
+        "total_clients": len(clients),
+        "by_stage": by_stage,
+    }
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=3001)

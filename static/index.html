@@ -3,551 +3,522 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nexro CRM</title>
+<title>Nexro HQ</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#09090b;--bg2:#111113;--card:#18181b;--border:#27272a;--text:#fafafa;--muted:#71717a;--accent:#6366f1;--accent2:#818cf8;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--blue:#3b82f6}
+:root{--bg:#09090b;--bg2:#111113;--card:#18181b;--border:#27272a;--text:#fafafa;--muted:#71717a;--accent:#6366f1;--accent2:#818cf8;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--blue:#3b82f6;--orange:#f97316}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex}
 
-/* Top bar */
-.top{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:var(--bg2);border-bottom:1px solid var(--border)}
-.logo{font-weight:800;font-size:1.1em}.logo span{color:var(--accent2)}
-.top-status{display:flex;align-items:center;gap:8px;font-size:.8em;color:var(--muted)}
-.dot{width:8px;height:8px;border-radius:50%}
-.dot.on{background:var(--red);box-shadow:0 0 6px var(--red);animation:pulse 1.5s infinite}
-.dot.off{background:var(--muted)}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+/* Sidebar */
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-logo{padding:20px;font-weight:900;font-size:1.2em;border-bottom:1px solid var(--border)}.sidebar-logo span{color:var(--accent2)}
+.sidebar-nav{flex:1;padding:8px}
+.nav-section{font-size:.65em;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:16px 12px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;font-size:.85em;font-weight:500;color:var(--muted);cursor:pointer;transition:all .15s;margin-bottom:2px}
+.nav-item:hover{background:var(--card);color:var(--text)}
+.nav-item.active{background:var(--accent);color:#fff}
+.nav-icon{font-size:1.1em;width:20px;text-align:center}
+.sidebar-footer{padding:12px;border-top:1px solid var(--border);font-size:.7em;color:var(--muted);text-align:center}
 
-/* Tabs */
-.tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);padding:0 12px}
-.tab{padding:10px 20px;font-size:.82em;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
-.tab:hover{color:var(--text)}
-.tab.active{color:var(--accent2);border-bottom-color:var(--accent2)}
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.main-header{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.main-title{font-size:1.3em;font-weight:800}
+.main-body{flex:1;overflow-y:auto;padding:20px 24px}
 
 /* Panels */
-.panel{flex:1;overflow-y:auto;display:none;padding:20px}
-.panel.active{display:block}
+.view{display:none}.view.active{display:block}
 
-/* Common */
+/* Cards */
 .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:12px}
-.card-title{font-size:.75em;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent2);margin-bottom:10px}
-input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:.85em;font-family:inherit;outline:none;margin-bottom:8px}
-input:focus,textarea:focus{border-color:var(--accent)}
-textarea{resize:vertical}
-.btn{padding:10px 20px;border-radius:8px;border:none;font-weight:700;font-size:.82em;cursor:pointer;font-family:inherit;transition:all .2s}
-.btn-accent{background:var(--accent);color:#fff}
-.btn-accent:hover{background:var(--accent2)}
+.card-title{font-size:.72em;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent2);margin-bottom:12px}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:.85em;font-family:inherit;outline:none;margin-bottom:8px}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+.btn{padding:10px 20px;border-radius:8px;border:none;font-weight:700;font-size:.82em;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn-accent{background:var(--accent);color:#fff}.btn-accent:hover{background:var(--accent2)}
 .btn-green{background:var(--green);color:#fff}
 .btn-red{background:var(--red);color:#fff}
-.btn-ghost{background:var(--bg2);color:var(--muted);border:1px solid var(--border)}
-.btn-ghost:hover{color:var(--text);border-color:var(--muted)}
-.row{display:flex;gap:8px}
-.row>*{flex:1}
-.tag{display:inline-block;font-size:.68em;padding:3px 8px;border-radius:4px;font-weight:600}
-.tag-high{background:rgba(239,68,68,.15);color:var(--red)}
-.tag-med{background:rgba(234,179,8,.15);color:var(--yellow)}
-.tag-low{background:rgba(34,197,94,.15);color:var(--green)}
-.tag-info{background:rgba(99,102,241,.15);color:var(--accent2)}
+.btn-ghost{background:var(--bg2);color:var(--muted);border:1px solid var(--border)}.btn-ghost:hover{color:var(--text)}
+.btn-sm{padding:6px 12px;font-size:.72em}
+.row{display:flex;gap:8px}.row>*{flex:1}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.stat-num{font-size:1.8em;font-weight:900}.stat-label{font-size:.7em;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
+
+/* Pipeline */
+.pipeline{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:20px}
+.pipe-col{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px;min-height:150px}
+.pipe-header{font-size:.68em;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:4px 6px 8px;border-bottom:1px solid var(--border);margin-bottom:6px;display:flex;justify-content:space-between}
+.pipe-count{background:var(--card);border-radius:10px;padding:1px 7px;font-size:.9em}
+.pipe-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin-bottom:4px;cursor:pointer;transition:all .15s;font-size:.78em}
+.pipe-card:hover{border-color:var(--accent)}
+.pipe-card .biz{font-weight:700;font-size:.85em}.pipe-card .meta{color:var(--muted);font-size:.72em;margin-top:2px}
+
+/* Tags */
+.tag{display:inline-block;font-size:.65em;padding:2px 8px;border-radius:4px;font-weight:600}
+.tag-lead{background:rgba(99,102,241,.15);color:var(--accent2)}
+.tag-called{background:rgba(59,130,246,.15);color:var(--blue)}
+.tag-mockup{background:rgba(234,179,8,.15);color:var(--yellow)}
+.tag-closed{background:rgba(249,115,22,.15);color:var(--orange)}
+.tag-building{background:rgba(249,115,22,.15);color:var(--orange)}
+.tag-delivered{background:rgba(34,197,94,.15);color:var(--green)}
+.tag-hosting{background:rgba(34,197,94,.2);color:var(--green)}
 
 /* Transcript */
-.transcript-body{max-height:300px;overflow-y:auto;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px}
-.t-line{padding:4px 0;font-size:.82em;border-bottom:1px solid rgba(255,255,255,.02);line-height:1.5}
-.t-line .t-time{color:var(--muted);font-size:.72em;font-family:'SF Mono',monospace;margin-right:6px}
-.t-live{font-style:italic;color:var(--accent2);opacity:.6;font-size:.82em;min-height:20px}
-.t-empty{color:var(--muted);text-align:center;padding:30px;font-size:.85em}
-
-/* Audit */
-.score-ring{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2em;font-weight:900;margin:0 auto 12px}
-.issue-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.03)}
-.issue-sev{flex-shrink:0;margin-top:2px}
-.issue-text{font-size:.85em;line-height:1.5}
-.issue-fix{font-size:.75em;color:var(--green);margin-top:2px}
-
-/* Meetings */
-.meeting-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.03)}
-.meeting-info{flex:1}
-.meeting-client{font-weight:700;font-size:.9em}
-.meeting-meta{font-size:.75em;color:var(--muted);margin-top:2px}
-
-/* Leads */
-.lead-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.03)}
-.lead-name{font-weight:600;font-size:.88em}
-.lead-detail{font-size:.75em;color:var(--muted)}
-.lead-opp{font-size:.72em;color:var(--yellow);margin-top:2px}
+.t-body{max-height:250px;overflow-y:auto;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px}
+.t-line{padding:3px 0;font-size:.8em;border-bottom:1px solid rgba(255,255,255,.02);line-height:1.5}
+.t-time{color:var(--muted);font-size:.7em;font-family:monospace;margin-right:6px}
+.t-live{font-style:italic;color:var(--accent2);opacity:.6;font-size:.8em;min-height:16px}
+.t-empty{color:var(--muted);text-align:center;padding:24px;font-size:.82em}
 
 /* Prompt */
-.prompt-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:.78em;font-family:'SF Mono',monospace;line-height:1.6;max-height:250px;overflow-y:auto;white-space:pre-wrap;margin-bottom:8px}
+.prompt-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:.75em;font-family:monospace;line-height:1.5;max-height:200px;overflow-y:auto;white-space:pre-wrap;margin-bottom:8px}
 
-@media(max-width:768px){.row{flex-direction:column}}
+/* Audit */
+.score-ring{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6em;font-weight:900;margin:0 auto 8px}
+.issue-item{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.03);font-size:.82em}
+
+/* Links bar */
+.links-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.link-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 16px;font-size:.78em;color:var(--text);text-decoration:none;font-weight:600;transition:all .15s;cursor:pointer}
+.link-btn:hover{border-color:var(--accent);background:var(--bg2)}
+
+/* Meeting item */
+.meeting-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.meeting-client{font-weight:700;font-size:.88em}.meeting-meta{font-size:.72em;color:var(--muted);margin-top:2px}
+
+/* Modal */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.active{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:14px;width:90%;max-width:500px;max-height:80vh;overflow-y:auto;padding:24px}
+.modal-title{font-size:1.1em;font-weight:800;margin-bottom:16px}
+
+@media(max-width:900px){.sidebar{width:60px}.sidebar-logo span,.nav-item span:not(.nav-icon),.nav-section,.sidebar-footer{display:none}.stats-grid{grid-template-columns:repeat(2,1fr)}.pipeline{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
-<div class="top">
-  <div class="logo">nexro <span>crm</span></div>
-  <div class="top-status">
-    <div class="dot off" id="mic-dot"></div>
-    <span id="mic-status">Mic off</span>
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">nexro <span>hq</span></div>
+  <div class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="switchView('dashboard',this)"><span class="nav-icon">&#9632;</span><span>Dashboard</span></div>
+    <div class="nav-item" onclick="switchView('pipeline',this)"><span class="nav-icon">&#9654;</span><span>Pipeline</span></div>
+    <div class="nav-item" onclick="switchView('clients',this)"><span class="nav-icon">&#128101;</span><span>Clients</span></div>
+    <div class="nav-section">Tools</div>
+    <div class="nav-item" onclick="switchView('calls',this)"><span class="nav-icon">&#128222;</span><span>Call Assistant</span></div>
+    <div class="nav-item" onclick="switchView('audit',this)"><span class="nav-icon">&#128269;</span><span>Site Auditor</span></div>
+    <div class="nav-item" onclick="switchView('leads',this)"><span class="nav-icon">&#127919;</span><span>Find Leads</span></div>
+    <div class="nav-section">Schedule</div>
+    <div class="nav-item" onclick="switchView('meetings',this)"><span class="nav-icon">&#128197;</span><span>Meetings</span></div>
   </div>
+  <div class="sidebar-footer">Nexro Marketing<br>Hudson Gilbert</div>
 </div>
 
-<div class="tabs">
-  <div class="tab active" onclick="switchTab('calls',this)">Calls</div>
-  <div class="tab" onclick="switchTab('audit',this)">Audit</div>
-  <div class="tab" onclick="switchTab('meetings',this)">Meetings</div>
-  <div class="tab" onclick="switchTab('leads',this)">Find Leads</div>
-</div>
+<!-- MAIN -->
+<div class="main">
+  <div class="main-header">
+    <div class="main-title" id="view-title">Dashboard</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span style="font-size:.75em;color:var(--muted)" id="header-time"></span>
+    </div>
+  </div>
+  <div class="main-body">
 
-<!-- ══ CALLS TAB ══ -->
-<div class="panel active" id="panel-calls">
-  <div class="row">
-    <div style="flex:2">
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="stats-grid" id="dashboard-stats">
+        <div class="stat-card"><div class="stat-num" style="color:var(--accent)" id="s-clients">0</div><div class="stat-label">Total Clients</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--green)" id="s-earned">$0</div><div class="stat-label">Total Earned</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--blue)" id="s-monthly">$0</div><div class="stat-label">Monthly Recurring</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--yellow)" id="s-pipeline">$0</div><div class="stat-label">Pipeline Value</div></div>
+      </div>
+      <div class="links-bar">
+        <a class="link-btn" href="https://bolt.new" target="_blank">Bolt.new</a>
+        <a class="link-btn" href="https://app.landingsite.ai" target="_blank">LandingSite AI</a>
+        <a class="link-btn" href="https://hudsongilbert122-commits.github.io/nexro-marketing/" target="_blank">Portfolio Site</a>
+        <div class="link-btn" onclick="switchView('calls',document.querySelector('[onclick*=calls]'))">Start a Call</div>
+        <div class="link-btn" onclick="switchView('leads',document.querySelector('[onclick*=leads]'))">Find Leads</div>
+      </div>
       <div class="card">
-        <div class="card-title">Live Transcript</div>
-        <div style="display:flex;gap:8px;margin-bottom:10px">
-          <button class="btn btn-red" id="rec-btn" onclick="toggleRec()" style="flex:none">Start Listening</button>
-          <button class="btn btn-ghost" onclick="clearTranscript()" style="flex:none">Clear</button>
-          <button class="btn btn-green" onclick="autoFill()" style="flex:none">Auto-Fill Notes</button>
+        <div class="card-title">Recent Activity</div>
+        <div id="recent-activity"><div class="t-empty">No client activity yet. Add your first lead!</div></div>
+      </div>
+      <div class="row">
+        <div class="card">
+          <div class="card-title">Upcoming Meetings</div>
+          <div id="dash-meetings"><div class="t-empty">No meetings</div></div>
         </div>
-        <div class="transcript-body" id="t-body">
-          <div class="t-empty" id="t-empty">Hit "Start Listening" and put your phone on speaker CLOSE to your laptop mic.<br><br>Tips: Phone volume on max. Keep within 1 foot of laptop. Quiet room = better results.</div>
+        <div class="card">
+          <div class="card-title">Pipeline Summary</div>
+          <div id="dash-pipeline"><div class="t-empty">No clients</div></div>
         </div>
-        <div class="t-live" id="t-live"></div>
       </div>
     </div>
-    <div style="flex:1">
-      <div class="card">
-        <div class="card-title">Client Notes</div>
-        <input id="n-biz" placeholder="Business name">
-        <input id="n-contact" placeholder="Contact name">
-        <input id="n-phone" placeholder="Phone / email">
-        <input id="n-type" placeholder="Business type (plumber, salon...)">
-        <input id="n-location" placeholder="Location">
-        <textarea id="n-services" rows="2" placeholder="Services they offer"></textarea>
-        <textarea id="n-issues" rows="2" placeholder="Current website problems"></textarea>
-        <textarea id="n-wants" rows="2" placeholder="What they want"></textarea>
-        <input id="n-url" placeholder="Current website URL">
-        <select id="n-budget">
-          <option value="">Select package...</option>
-          <option>Starter ($500)</option>
-          <option>Growth ($700)</option>
-          <option>Premium ($1,000)</option>
-          <option>Undecided</option>
-        </select>
-        <textarea id="n-extra" rows="2" placeholder="Extra notes"></textarea>
+
+    <!-- PIPELINE -->
+    <div class="view" id="view-pipeline">
+      <div class="pipeline" id="pipeline-board"></div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="view" id="view-clients">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-size:.85em;color:var(--muted)" id="client-count">0 clients</div>
+        <button class="btn btn-accent" onclick="showAddClient()">+ Add Client</button>
       </div>
-      <div class="card">
-        <div class="card-title">AI Website Prompt</div>
-        <div class="prompt-box" id="prompt-box">Fill notes and click Generate</div>
+      <div id="clients-list"></div>
+    </div>
+
+    <!-- CALLS -->
+    <div class="view" id="view-calls">
+      <div class="row">
+        <div style="flex:2">
+          <div class="card">
+            <div class="card-title">Live Transcript</div>
+            <div style="display:flex;gap:6px;margin-bottom:8px">
+              <button class="btn btn-red btn-sm" id="rec-btn" onclick="toggleRec()">Start Listening</button>
+              <button class="btn btn-ghost btn-sm" onclick="clearT()">Clear</button>
+              <button class="btn btn-green btn-sm" onclick="autoFill()">Auto-Fill Notes</button>
+            </div>
+            <div class="t-body" id="t-body"><div class="t-empty" id="t-empty">Phone on speaker, hit Start Listening. Keep within 1 foot of laptop.</div></div>
+            <div class="t-live" id="t-live"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title">Client Notes</div>
+            <input id="n-biz" placeholder="Business name">
+            <input id="n-contact" placeholder="Contact name">
+            <input id="n-phone" placeholder="Phone / email">
+            <input id="n-type" placeholder="Business type">
+            <input id="n-location" placeholder="Location">
+            <textarea id="n-services" rows="2" placeholder="Services they offer"></textarea>
+            <textarea id="n-wants" rows="2" placeholder="What they want"></textarea>
+            <input id="n-url" placeholder="Current website URL">
+            <select id="n-budget"><option value="">Package...</option><option>Starter ($500)</option><option>Growth ($700)</option><option>Premium ($1,000)</option></select>
+            <textarea id="n-extra" rows="2" placeholder="Extra notes"></textarea>
+            <div class="row">
+              <button class="btn btn-accent" onclick="genPrompt()">Generate Prompt</button>
+              <button class="btn btn-green" onclick="saveAsClient()">Save as Client</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">AI Prompt</div>
+            <div class="prompt-box" id="prompt-box">Fill notes, click Generate</div>
+            <button class="btn btn-ghost" style="width:100%" onclick="copyPrompt()">Copy Prompt</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUDIT -->
+    <div class="view" id="view-audit">
+      <div class="card" style="max-width:650px">
+        <div class="card-title">Website Auditor</div>
         <div class="row">
-          <button class="btn btn-accent" onclick="genPrompt()">Generate Prompt</button>
-          <button class="btn btn-ghost" onclick="copyPrompt()">Copy</button>
+          <input id="audit-url" placeholder="www.theirwebsite.com" style="margin:0">
+          <button class="btn btn-accent" onclick="runAudit()" id="audit-btn" style="flex:none">Audit</button>
         </div>
       </div>
+      <div id="audit-results" style="max-width:650px"></div>
     </div>
-  </div>
-</div>
 
-<!-- ══ AUDIT TAB ══ -->
-<div class="panel" id="panel-audit">
-  <div class="card" style="max-width:700px;margin:0 auto">
-    <div class="card-title">Website Auditor</div>
-    <p style="font-size:.85em;color:var(--muted);margin-bottom:12px">Enter a client's website URL and we'll tell you everything that's wrong with it.</p>
-    <div class="row">
-      <input id="audit-url" placeholder="www.theirwebsite.com" style="margin:0">
-      <button class="btn btn-accent" onclick="runAudit()" id="audit-btn" style="flex:none">Audit Site</button>
-    </div>
-  </div>
-  <div id="audit-results" style="max-width:700px;margin:20px auto"></div>
-</div>
-
-<!-- ══ MEETINGS TAB ══ -->
-<div class="panel" id="panel-meetings">
-  <div class="row">
-    <div>
+    <!-- FIND LEADS -->
+    <div class="view" id="view-leads">
       <div class="card">
-        <div class="card-title">Schedule a Meeting</div>
-        <input id="m-client" placeholder="Client name">
+        <div class="card-title">Local Business Scanner</div>
         <div class="row">
-          <input id="m-date" type="date">
-          <input id="m-time" type="time">
+          <input id="lead-q" placeholder='e.g. "plumber Methow Valley" or "salon Twisp WA"' style="margin:0">
+          <button class="btn btn-accent" onclick="scanLeads()" id="scan-btn" style="flex:none">Scan</button>
         </div>
-        <input id="m-phone" placeholder="Phone number">
-        <textarea id="m-notes" rows="2" placeholder="Meeting notes / agenda"></textarea>
-        <button class="btn btn-accent" onclick="addMeeting()">Schedule Meeting</button>
+      </div>
+      <div id="leads-results"></div>
+    </div>
+
+    <!-- MEETINGS -->
+    <div class="view" id="view-meetings">
+      <div class="row">
+        <div class="card">
+          <div class="card-title">Schedule Meeting</div>
+          <input id="m-client" placeholder="Client name">
+          <div class="row"><input id="m-date" type="date"><input id="m-time" type="time"></div>
+          <input id="m-phone" placeholder="Phone number">
+          <textarea id="m-notes" rows="2" placeholder="Notes / agenda"></textarea>
+          <button class="btn btn-accent" onclick="addMeeting()">Schedule</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Upcoming</div>
+          <div id="meetings-list"><div class="t-empty">No meetings</div></div>
+        </div>
       </div>
     </div>
-    <div>
-      <div class="card">
-        <div class="card-title">Upcoming Meetings</div>
-        <div id="meetings-list"><div class="t-empty">No meetings scheduled</div></div>
-      </div>
+
+  </div>
+</div>
+
+<!-- ADD CLIENT MODAL -->
+<div class="modal-overlay" id="client-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title">Add Client</div>
+    <input id="c-biz" placeholder="Business name">
+    <input id="c-contact" placeholder="Contact name">
+    <input id="c-phone" placeholder="Phone">
+    <input id="c-email" placeholder="Email">
+    <input id="c-website" placeholder="Current website (if any)">
+    <select id="c-stage">
+      <option value="lead">Lead</option><option value="called">Called</option><option value="mockup">Sent Mockup</option>
+      <option value="closed">Closed (Paid)</option><option value="building">Building</option>
+      <option value="delivered">Delivered</option><option value="hosting">Hosting ($30/mo)</option>
+    </select>
+    <select id="c-package"><option value="">Package...</option><option value="500">Starter ($500)</option><option value="700">Growth ($700)</option><option value="1000">Premium ($1,000)</option></select>
+    <input id="c-monthly" placeholder="Monthly hosting fee (e.g. 30)" type="number">
+    <textarea id="c-notes" rows="2" placeholder="Notes"></textarea>
+    <div class="row">
+      <button class="btn btn-accent" onclick="addClient()">Save Client</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
     </div>
   </div>
 </div>
 
-<!-- ══ LEADS TAB ══ -->
-<div class="panel" id="panel-leads">
-  <div class="card">
-    <div class="card-title">Find Local Businesses</div>
-    <p style="font-size:.85em;color:var(--muted);margin-bottom:12px">Search for businesses near you. We'll find ones without websites or with bad ones — your next clients.</p>
+<!-- EDIT CLIENT MODAL -->
+<div class="modal-overlay" id="edit-modal" onclick="if(event.target===this)closeEditModal()">
+  <div class="modal">
+    <div class="modal-title">Edit Client</div>
+    <input id="e-biz" placeholder="Business name">
+    <input id="e-contact" placeholder="Contact name">
+    <input id="e-phone" placeholder="Phone">
+    <input id="e-email" placeholder="Email">
+    <select id="e-stage">
+      <option value="lead">Lead</option><option value="called">Called</option><option value="mockup">Sent Mockup</option>
+      <option value="closed">Closed (Paid)</option><option value="building">Building</option>
+      <option value="delivered">Delivered</option><option value="hosting">Hosting ($30/mo)</option>
+    </select>
+    <textarea id="e-notes" rows="2" placeholder="Notes"></textarea>
+    <input type="hidden" id="e-id">
     <div class="row">
-      <input id="lead-query" placeholder='e.g. "plumber Methow Valley" or "hair salon Winthrop WA"' style="margin:0">
-      <button class="btn btn-accent" onclick="scanLeads()" id="scan-btn" style="flex:none">Scan</button>
+      <button class="btn btn-accent" onclick="saveEditClient()">Save</button>
+      <button class="btn btn-red" onclick="deleteClient()">Delete</button>
+      <button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
     </div>
-  </div>
-  <div id="leads-results"></div>
-  <div class="card" style="margin-top:12px">
-    <div class="card-title">Saved Leads</div>
-    <div id="saved-leads"><div class="t-empty">No leads saved yet. Scan for businesses above.</div></div>
   </div>
 </div>
 
 <script>
-function switchTab(id, el) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('panel-' + id).classList.add('active');
-  el.classList.add('active');
-  if (id === 'meetings') loadMeetings();
-  if (id === 'leads') loadSavedLeads();
+const STAGES=['lead','called','mockup','closed','building','delivered','hosting'];
+const STAGE_LABELS={lead:'Lead',called:'Called',mockup:'Sent Mockup',closed:'Closed',building:'Building',delivered:'Delivered',hosting:'Hosting'};
+const STAGE_COLORS={lead:'tag-lead',called:'tag-called',mockup:'tag-mockup',closed:'tag-closed',building:'tag-building',delivered:'tag-delivered',hosting:'tag-hosting'};
+
+// ═══ NAVIGATION ═══
+function switchView(id,el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  const titles={dashboard:'Dashboard',pipeline:'Pipeline',clients:'Clients',calls:'Call Assistant',audit:'Site Auditor',leads:'Find Leads',meetings:'Meetings'};
+  document.getElementById('view-title').textContent=titles[id]||id;
+  if(id==='pipeline')loadPipeline();
+  if(id==='clients')loadClients();
+  if(id==='meetings')loadMeetings();
+  if(id==='dashboard')loadDashboard();
 }
 
-// ═══════════════════════════════════════
-// SPEECH RECOGNITION
-// ═══════════════════════════════════════
-let rec = null, isRec = false, lines = [], startT = 0;
+// ═══ DASHBOARD ═══
+async function loadDashboard(){
+  try{
+    const r=await fetch('/api/revenue').then(r=>r.json());
+    document.getElementById('s-clients').textContent=r.total_clients;
+    document.getElementById('s-earned').textContent='$'+r.total_earned.toLocaleString();
+    document.getElementById('s-monthly').textContent='$'+r.monthly_recurring+'/mo';
+    document.getElementById('s-pipeline').textContent='$'+r.pipeline_value.toLocaleString();
 
-function toggleRec() { isRec ? stopRec() : startRec(); }
-
-function startRec() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert('Use Chrome for speech recognition'); return; }
-
-  // Request mic with max sensitivity
-  navigator.mediaDevices.getUserMedia({
-    audio: {
-      echoCancellation: false,
-      noiseSuppression: false,
-      autoGainControl: true,
-      channelCount: 1,
-      sampleRate: 48000,
+    let pipHtml='';
+    for(const[stage,count]of Object.entries(r.by_stage||{})){
+      pipHtml+=`<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:.82em"><span>${STAGE_LABELS[stage]||stage}</span><span class="tag ${STAGE_COLORS[stage]}">${count}</span></div>`;
     }
-  }).then(stream => {
-    // Boost audio gain
-    const ctx = new AudioContext();
-    const source = ctx.createMediaStreamSource(stream);
-    const gainNode = ctx.createGain();
-    gainNode.gain.value = 3.0; // 3x volume boost
-    source.connect(gainNode);
-    const dest = ctx.createMediaStreamDestination();
-    gainNode.connect(dest);
-    window._audioStream = stream;
-    window._audioCtx = ctx;
-  }).catch(() => {});
+    document.getElementById('dash-pipeline').innerHTML=pipHtml||'<div class="t-empty">No clients</div>';
 
-  rec = new SR();
-  rec.continuous = true;
-  rec.interimResults = true;
-  rec.lang = 'en-US';
-  rec.maxAlternatives = 3;
-  startT = Date.now();
+    const clients=await fetch('/api/clients').then(r=>r.json());
+    let actHtml='';
+    clients.slice(-5).reverse().forEach(c=>{
+      actHtml+=`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.03);font-size:.82em"><span style="font-weight:600">${c.business}</span><span class="tag ${STAGE_COLORS[c.stage]}">${STAGE_LABELS[c.stage]}</span></div>`;
+    });
+    document.getElementById('recent-activity').innerHTML=actHtml||'<div class="t-empty">No activity</div>';
+  }catch(e){}
 
-  rec.onresult = e => {
-    let interim = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const t = e.results[i][0].transcript;
-      if (e.results[i].isFinal) {
-        const s = Math.floor((Date.now()-startT)/1000);
-        const ts = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-        lines.push({time:ts, text:t.trim()});
-        addLine(ts, t.trim());
-        document.getElementById('t-live').textContent = '';
-      } else { interim += t; }
-    }
-    if (interim) document.getElementById('t-live').textContent = interim;
-  };
-  rec.onerror = e => {
-    if (e.error === 'no-speech') {
-      // Silently restart — don't stop just because of silence
-      if (isRec) try{rec.start()}catch(x){}
-    } else { console.error('Speech error:', e.error); }
-  };
-  rec.onend = () => {
-    // Restart immediately — don't let gaps happen
-    if (isRec) setTimeout(() => { try{rec.start()}catch(e){} }, 100);
-  };
-  rec.start();
-  isRec = true;
-  document.getElementById('rec-btn').textContent = 'Stop';
-  document.getElementById('rec-btn').style.background = '#333';
-  document.getElementById('mic-dot').className = 'dot on';
-  document.getElementById('mic-status').textContent = 'Listening...';
-  document.getElementById('t-empty').style.display = 'none';
+  try{
+    const m=await fetch('/api/meetings').then(r=>r.json());
+    const upcoming=m.filter(x=>x.status!=='completed').slice(0,3);
+    let mHtml='';
+    upcoming.forEach(x=>{mHtml+=`<div style="padding:4px 0;font-size:.82em;border-bottom:1px solid rgba(255,255,255,.03)"><span style="font-weight:600">${x.client}</span><br><span style="color:var(--muted);font-size:.75em">${x.date} ${x.time}</span></div>`;});
+    document.getElementById('dash-meetings').innerHTML=mHtml||'<div class="t-empty">No meetings</div>';
+  }catch(e){}
 }
 
-function stopRec() {
-  if (rec) rec.stop();
-  isRec = false;
-  // Clean up audio stream
-  if (window._audioStream) { window._audioStream.getTracks().forEach(t=>t.stop()); }
-  if (window._audioCtx) { window._audioCtx.close(); }
-  document.getElementById('rec-btn').textContent = 'Start Listening';
-  document.getElementById('rec-btn').style.background = '';
-  document.getElementById('mic-dot').className = 'dot off';
-  document.getElementById('mic-status').textContent = `${lines.length} lines captured`;
-  document.getElementById('t-live').textContent = '';
+// ═══ PIPELINE ═══
+async function loadPipeline(){
+  const clients=await fetch('/api/clients').then(r=>r.json());
+  let html='';
+  STAGES.forEach(stage=>{
+    const inStage=clients.filter(c=>c.stage===stage);
+    html+=`<div class="pipe-col"><div class="pipe-header">${STAGE_LABELS[stage]}<span class="pipe-count">${inStage.length}</span></div>`;
+    inStage.forEach(c=>{
+      html+=`<div class="pipe-card" onclick="editClient(${c.id})"><div class="biz">${c.business}</div><div class="meta">${c.contact||'No contact'}${c.price?' &bull; $'+c.price:''}</div></div>`;
+    });
+    html+='</div>';
+  });
+  document.getElementById('pipeline-board').innerHTML=html;
 }
 
-function addLine(time, text) {
-  const body = document.getElementById('t-body');
-  const div = document.createElement('div');
-  div.className = 't-line';
-  div.innerHTML = `<span class="t-time">${time}</span>${text}`;
-  body.appendChild(div);
-  body.scrollTop = body.scrollHeight;
+// ═══ CLIENTS ═══
+async function loadClients(){
+  const clients=await fetch('/api/clients').then(r=>r.json());
+  document.getElementById('client-count').textContent=clients.length+' clients';
+  let html='';
+  clients.forEach(c=>{
+    html+=`<div class="card" style="cursor:pointer;padding:14px 18px" onclick="editClient(${c.id})"><div style="display:flex;justify-content:space-between;align-items:center"><div><span style="font-weight:700">${c.business}</span> <span class="tag ${STAGE_COLORS[c.stage]}">${STAGE_LABELS[c.stage]}</span><div style="font-size:.75em;color:var(--muted);margin-top:2px">${c.contact||''} ${c.phone?'&bull; '+c.phone:''} ${c.package?'&bull; '+c.package:''}</div></div><div style="font-size:1.1em;font-weight:800;color:var(--green)">${c.price?'$'+c.price:''}</div></div></div>`;
+  });
+  document.getElementById('clients-list').innerHTML=html||'<div class="t-empty">No clients yet. Click + Add Client to start.</div>';
 }
 
-function clearTranscript() {
-  lines = [];
-  document.getElementById('t-body').innerHTML = '<div class="t-empty" id="t-empty">Hit "Start Listening" and put your phone on speaker CLOSE to your laptop mic.<br><br>Tips: Phone volume on max. Keep within 1 foot of laptop. Quiet room = better results.</div>';
-  document.getElementById('t-live').textContent = '';
+function showAddClient(){document.getElementById('client-modal').classList.add('active')}
+function closeModal(){document.getElementById('client-modal').classList.remove('active')}
+
+async function addClient(){
+  const g=id=>document.getElementById(id).value;
+  await fetch('/api/clients',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({business:g('c-biz'),contact:g('c-contact'),phone:g('c-phone'),email:g('c-email'),website:g('c-website'),stage:g('c-stage'),package:g('c-package')=='500'?'Starter':g('c-package')=='700'?'Growth':g('c-package')=='1000'?'Premium':'',price:parseInt(g('c-package'))||0,monthly:parseInt(g('c-monthly'))||0,notes:g('c-notes')})});
+  closeModal();
+  ['c-biz','c-contact','c-phone','c-email','c-website','c-notes','c-monthly'].forEach(id=>document.getElementById(id).value='');
+  loadClients();loadDashboard();
 }
 
-// ═══════════════════════════════════════
-// AUTO-FILL
-// ═══════════════════════════════════════
-function autoFill() {
-  const full = lines.map(l => l.text).join(' ').toLowerCase();
-  const ph = full.match(/\d{3}[\s.-]?\d{3}[\s.-]?\d{4}/);
-  if (ph) document.getElementById('n-phone').value = ph[0];
-  const em = full.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
-  if (em && !document.getElementById('n-phone').value) document.getElementById('n-phone').value = em[0];
-
-  const types = {plumb:'Plumber',salon:'Salon',hair:'Salon',restaurant:'Restaurant',dent:'Dentist',contractor:'Contractor',landscap:'Landscaping',roof:'Roofing',clean:'Cleaning',hvac:'HVAC',auto:'Auto Shop'};
-  for (const [k,v] of Object.entries(types)) { if (full.includes(k) && !document.getElementById('n-type').value) { document.getElementById('n-type').value = v; break; } }
-
-  const issues = [];
-  if (full.includes('slow')||full.includes('loading')) issues.push('Slow loading');
-  if (full.includes('mobile')||full.includes('phone')) issues.push('Not mobile-friendly');
-  if (full.includes('old')||full.includes('outdated')||full.includes('dated')) issues.push('Outdated design');
-  if (full.includes('book')||full.includes('appointment')) issues.push('No online booking');
-  if (full.includes('google')||full.includes('search')||full.includes('seo')) issues.push('Bad SEO');
-  if (issues.length && !document.getElementById('n-issues').value) document.getElementById('n-issues').value = issues.join(', ');
-
-  if (!document.getElementById('n-extra').value && lines.length)
-    document.getElementById('n-extra').value = lines.slice(0,15).map(l=>`[${l.time}] ${l.text}`).join('\n');
+let _editId=0;
+async function editClient(id){
+  _editId=id;
+  const clients=await fetch('/api/clients').then(r=>r.json());
+  const c=clients.find(x=>x.id===id);
+  if(!c)return;
+  document.getElementById('e-biz').value=c.business||'';
+  document.getElementById('e-contact').value=c.contact||'';
+  document.getElementById('e-phone').value=c.phone||'';
+  document.getElementById('e-email').value=c.email||'';
+  document.getElementById('e-stage').value=c.stage||'lead';
+  document.getElementById('e-notes').value=c.notes||'';
+  document.getElementById('edit-modal').classList.add('active');
+}
+function closeEditModal(){document.getElementById('edit-modal').classList.remove('active')}
+async function saveEditClient(){
+  const g=id=>document.getElementById(id).value;
+  await fetch('/api/clients/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:_editId,business:g('e-biz'),contact:g('e-contact'),phone:g('e-phone'),email:g('e-email'),stage:g('e-stage'),notes:g('e-notes')})});
+  closeEditModal();loadClients();loadPipeline();loadDashboard();
+}
+async function deleteClient(){
+  if(!confirm('Delete this client?'))return;
+  await fetch('/api/clients/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:_editId})});
+  closeEditModal();loadClients();loadPipeline();loadDashboard();
 }
 
-// ═══════════════════════════════════════
-// PROMPT GENERATOR
-// ═══════════════════════════════════════
-function genPrompt() {
-  const g = id => document.getElementById(id).value;
-  const p = `You are a professional web designer. Build a complete, modern, single-page website.
-
-BUSINESS: ${g('n-biz')||'[Name]'}
-TYPE: ${g('n-type')||'[Type]'}
-LOCATION: ${g('n-location')||''}
-CONTACT: ${g('n-contact')||''} | ${g('n-phone')||''}
-CURRENT SITE: ${g('n-url')||'None'}
-
-SERVICES: ${g('n-services')||'[Ask client]'}
-
-PROBLEMS WITH CURRENT SITE: ${g('n-issues')||'None listed'}
-
-WHAT THEY WANT: ${g('n-wants')||'Modern redesign'}
-
-PACKAGE: ${g('n-budget')||'Undecided'}
-
-REQUIREMENTS:
-- Dark modern theme, Inter font
-- Mobile-first responsive
-- Fast loading, single HTML file with inline CSS
-- Clear CTA buttons (call, book, contact)
-- Service cards, testimonials, about section
-- SEO meta tags
-- Professional and visually impressive
-
-${g('n-extra')?'NOTES FROM CALL:\n'+g('n-extra'):''}
-
-Build the complete HTML file. Make it production-ready.`;
-  document.getElementById('prompt-box').textContent = p;
+function saveAsClient(){
+  const g=id=>document.getElementById(id).value;
+  document.getElementById('c-biz').value=g('n-biz');
+  document.getElementById('c-contact').value=g('n-contact');
+  document.getElementById('c-phone').value=g('n-phone');
+  document.getElementById('c-notes').value=g('n-extra');
+  showAddClient();
 }
 
-function copyPrompt() {
-  navigator.clipboard.writeText(document.getElementById('prompt-box').textContent);
-  event.target.textContent = 'Copied!';
-  setTimeout(() => event.target.textContent = 'Copy', 2000);
+// ═══ SPEECH ═══
+let rec=null,isRec=false,lines=[],startT=0;
+function toggleRec(){isRec?stopRec():startRec()}
+function startRec(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('Use Chrome');return}
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}}).catch(()=>{});
+  rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang='en-US';startT=Date.now();
+  rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal){const s=Math.floor((Date.now()-startT)/1000);const ts=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;lines.push({time:ts,text:t.trim()});const body=document.getElementById('t-body');const div=document.createElement('div');div.className='t-line';div.innerHTML=`<span class="t-time">${ts}</span>${t.trim()}`;body.appendChild(div);body.scrollTop=body.scrollHeight;document.getElementById('t-live').textContent=''}else interim+=t}if(interim)document.getElementById('t-live').textContent=interim};
+  rec.onerror=e=>{if(e.error==='no-speech'&&isRec)try{rec.start()}catch(x){}};
+  rec.onend=()=>{if(isRec)setTimeout(()=>{try{rec.start()}catch(e){}},100)};
+  rec.start();isRec=true;
+  document.getElementById('rec-btn').textContent='Stop';document.getElementById('t-empty').style.display='none';
+}
+function stopRec(){if(rec)rec.stop();isRec=false;document.getElementById('rec-btn').textContent='Start Listening'}
+function clearT(){lines=[];document.getElementById('t-body').innerHTML='<div class="t-empty" id="t-empty">Phone on speaker, hit Start</div>';document.getElementById('t-live').textContent=''}
+
+function autoFill(){
+  const full=lines.map(l=>l.text).join(' ').toLowerCase();
+  const ph=full.match(/\d{3}[\s.-]?\d{3}[\s.-]?\d{4}/);if(ph)document.getElementById('n-phone').value=ph[0];
+  const types={plumb:'Plumber',salon:'Salon',hair:'Salon',restaurant:'Restaurant',dent:'Dentist',contractor:'Contractor',landscap:'Landscaping',roof:'Roofing',clean:'Cleaning'};
+  for(const[k,v]of Object.entries(types)){if(full.includes(k)&&!document.getElementById('n-type').value){document.getElementById('n-type').value=v;break}}
+  if(!document.getElementById('n-extra').value&&lines.length)document.getElementById('n-extra').value=lines.slice(0,15).map(l=>`[${l.time}] ${l.text}`).join('\n');
 }
 
-// ═══════════════════════════════════════
-// WEBSITE AUDIT
-// ═══════════════════════════════════════
-async function runAudit() {
-  const url = document.getElementById('audit-url').value;
-  if (!url) return;
-  const btn = document.getElementById('audit-btn');
-  btn.textContent = 'Scanning...'; btn.disabled = true;
+function genPrompt(){
+  const g=id=>document.getElementById(id).value;
+  document.getElementById('prompt-box').textContent=`Build a modern single-page website.\n\nBUSINESS: ${g('n-biz')}\nTYPE: ${g('n-type')}\nLOCATION: ${g('n-location')}\nCONTACT: ${g('n-contact')} | ${g('n-phone')}\nSITE: ${g('n-url')||'None'}\n\nSERVICES: ${g('n-services')}\nWHAT THEY WANT: ${g('n-wants')}\nPACKAGE: ${g('n-budget')}\n\nDark modern theme, Inter font, mobile-first, single HTML file, clear CTAs, service cards, testimonials section, SEO meta tags.\n\n${g('n-extra')?'NOTES:\n'+g('n-extra'):''}`;
+}
+function copyPrompt(){navigator.clipboard.writeText(document.getElementById('prompt-box').textContent);event.target.textContent='Copied!';setTimeout(()=>event.target.textContent='Copy Prompt',1500)}
 
-  try {
-    const resp = await fetch('/api/audit', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
-    const d = await resp.json();
-
-    if (d.error) { document.getElementById('audit-results').innerHTML = `<div class="card"><p style="color:var(--red)">${d.error}</p></div>`; return; }
-
-    const colors = {A:'var(--green)',B:'var(--blue)',C:'var(--yellow)',D:'#f97316',F:'var(--red)'};
-    const ringColor = colors[d.grade]||'var(--muted)';
-
-    let html = `<div class="card" style="text-align:center">
-      <div class="score-ring" style="border:4px solid ${ringColor};color:${ringColor}">${d.grade}</div>
-      <div style="font-size:1.4em;font-weight:800">${d.score}/100</div>
-      <div style="font-size:.82em;color:var(--muted);margin-top:4px">${d.issue_count} issue${d.issue_count!==1?'s':''} found</div>
-      <div style="font-size:.75em;color:var(--muted);margin-top:4px">Load time: ${d.info?.load_time||'?'}s | Size: ${d.info?.page_size_kb||'?'}KB</div>
-    </div>`;
-
-    if (d.issues.length) {
-      html += '<div class="card"><div class="card-title">Issues Found</div>';
-      d.issues.forEach(i => {
-        const cls = i.severity==='high'?'tag-high':i.severity==='medium'?'tag-med':'tag-low';
-        html += `<div class="issue-item">
-          <span class="tag ${cls} issue-sev">${i.severity}</span>
-          <div><div class="issue-text">${i.issue}</div><div class="issue-fix">Fix: ${i.fix}</div></div>
-        </div>`;
-      });
-      html += '</div>';
-    }
-
-    // Score breakdown
-    if (d.scores) {
-      html += '<div class="card"><div class="card-title">Score Breakdown</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">';
-      for (const [k,v] of Object.entries(d.scores)) {
-        const c = v>=80?'var(--green)':v>=50?'var(--yellow)':'var(--red)';
-        html += `<div style="text-align:center;padding:8px;background:var(--bg);border-radius:6px">
-          <div style="font-size:1.2em;font-weight:800;color:${c}">${v}</div>
-          <div style="font-size:.65em;color:var(--muted);text-transform:capitalize">${k.replace('_',' ')}</div>
-        </div>`;
-      }
-      html += '</div></div>';
-    }
-
-    document.getElementById('audit-results').innerHTML = html;
-  } catch(e) {
-    document.getElementById('audit-results').innerHTML = `<div class="card"><p style="color:var(--red)">Error: ${e.message}</p></div>`;
-  } finally { btn.textContent = 'Audit Site'; btn.disabled = false; }
+// ═══ AUDIT ═══
+async function runAudit(){
+  const url=document.getElementById('audit-url').value;if(!url)return;
+  const btn=document.getElementById('audit-btn');btn.textContent='...';btn.disabled=true;
+  try{
+    const d=await fetch('/api/audit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})}).then(r=>r.json());
+    if(d.error){document.getElementById('audit-results').innerHTML=`<div class="card" style="color:var(--red)">${d.error}</div>`;return}
+    const colors={A:'var(--green)',B:'var(--blue)',C:'var(--yellow)',D:'var(--orange)',F:'var(--red)'};
+    let html=`<div class="card" style="text-align:center"><div class="score-ring" style="border:3px solid ${colors[d.grade]};color:${colors[d.grade]}">${d.grade}</div><div style="font-size:1.2em;font-weight:800">${d.score}/100</div><div style="font-size:.78em;color:var(--muted)">${d.issue_count} issues | ${d.info?.load_time}s load</div></div>`;
+    if(d.issues.length){html+='<div class="card"><div class="card-title">Issues</div>';d.issues.forEach(i=>{html+=`<div class="issue-item"><span class="tag ${i.severity==='high'?'tag-lead':i.severity==='medium'?'tag-mockup':'tag-hosting'}">${i.severity}</span><div><div>${i.issue}</div><div style="font-size:.75em;color:var(--green);margin-top:2px">${i.fix}</div></div></div>`});html+='</div>'}
+    document.getElementById('audit-results').innerHTML=html;
+  }catch(e){document.getElementById('audit-results').innerHTML=`<div class="card" style="color:var(--red)">${e.message}</div>`}
+  finally{btn.textContent='Audit';btn.disabled=false}
 }
 
-// ═══════════════════════════════════════
-// MEETINGS
-// ═══════════════════════════════════════
-async function addMeeting() {
-  const g = id => document.getElementById(id).value;
+// ═══ LEADS ═══
+async function scanLeads(){
+  const q=document.getElementById('lead-q').value;if(!q)return;
+  const btn=document.getElementById('scan-btn');btn.textContent='...';btn.disabled=true;
+  try{
+    const d=await fetch('/api/scan-leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})}).then(r=>r.json());
+    let html=`<div class="card" style="text-align:center"><span style="font-weight:800;font-size:1.1em">${d.total} found</span> <span style="color:var(--muted);font-size:.82em">${d.no_website} no website | ${d.has_website} has website</span></div>`;
+    (d.leads||[]).forEach(l=>{
+      html+=`<div class="card" style="padding:12px 16px"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:700;font-size:.88em">${l.name}</div><div style="font-size:.72em;color:var(--muted)">${l.url||'No website'}</div></div><div style="display:flex;gap:4px"><span class="tag ${l.has_website?'tag-mockup':'tag-lead'}">${l.has_website?'HAS SITE':'NO SITE'}</span><button class="btn btn-accent btn-sm" onclick="saveLeadAsClient('${l.name.replace(/'/g,"\\'")}','${(l.url||'').replace(/'/g,"\\'")}')">+ Client</button></div></div></div>`;
+    });
+    document.getElementById('leads-results').innerHTML=html;
+  }catch(e){document.getElementById('leads-results').innerHTML=`<div class="card" style="color:var(--red)">${e.message}</div>`}
+  finally{btn.textContent='Scan';btn.disabled=false}
+}
+function saveLeadAsClient(name,url){
+  document.getElementById('c-biz').value=name;document.getElementById('c-website').value=url;showAddClient();
+}
+
+// ═══ MEETINGS ═══
+async function addMeeting(){
+  const g=id=>document.getElementById(id).value;
   await fetch('/api/meetings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client:g('m-client'),date:g('m-date'),time:g('m-time'),phone:g('m-phone'),notes:g('m-notes')})});
   ['m-client','m-date','m-time','m-phone','m-notes'].forEach(id=>document.getElementById(id).value='');
   loadMeetings();
 }
-
-async function loadMeetings() {
-  const resp = await fetch('/api/meetings');
-  const meetings = await resp.json();
-  const el = document.getElementById('meetings-list');
-  if (!meetings.length) { el.innerHTML = '<div class="t-empty">No meetings scheduled</div>'; return; }
-  let html = '';
-  meetings.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  meetings.forEach(m => {
-    const statusTag = m.status==='completed'?'<span class="tag tag-low">Done</span>':'<span class="tag tag-info">Scheduled</span>';
-    html += `<div class="meeting-item">
-      <div class="meeting-info">
-        <div class="meeting-client">${m.client} ${statusTag}</div>
-        <div class="meeting-meta">${m.date} at ${m.time} | ${m.phone||'No phone'}</div>
-        ${m.notes?`<div class="meeting-meta">${m.notes}</div>`:''}
-      </div>
-      <div style="display:flex;gap:4px">
-        ${m.status!=='completed'?`<button class="btn btn-green" style="padding:6px 10px;font-size:.7em" onclick="completeMeeting(${m.id})">Done</button>`:''}
-        <button class="btn btn-ghost" style="padding:6px 10px;font-size:.7em" onclick="deleteMeeting(${m.id})">Delete</button>
-      </div>
-    </div>`;
-  });
-  el.innerHTML = html;
+async function loadMeetings(){
+  const m=await fetch('/api/meetings').then(r=>r.json());
+  const el=document.getElementById('meetings-list');
+  if(!m.length){el.innerHTML='<div class="t-empty">No meetings</div>';return}
+  let html='';m.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  m.forEach(x=>{
+    html+=`<div class="meeting-item"><div><div class="meeting-client">${x.client} <span class="tag ${x.status==='completed'?'tag-hosting':'tag-called'}">${x.status}</span></div><div class="meeting-meta">${x.date} ${x.time} | ${x.phone||''}</div></div><div style="display:flex;gap:4px">${x.status!=='completed'?`<button class="btn btn-green btn-sm" onclick="completeMeeting(${x.id})">Done</button>`:''}<button class="btn btn-ghost btn-sm" onclick="deleteMeeting(${x.id})">Del</button></div></div>`;
+  });el.innerHTML=html;
 }
+async function completeMeeting(id){await fetch('/api/meetings/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});loadMeetings()}
+async function deleteMeeting(id){await fetch('/api/meetings/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});loadMeetings()}
 
-async function completeMeeting(id) { await fetch('/api/meetings/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}); loadMeetings(); }
-async function deleteMeeting(id) { await fetch('/api/meetings/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}); loadMeetings(); }
-
-// ═══════════════════════════════════════
-// LEAD SCANNER
-// ═══════════════════════════════════════
-async function scanLeads() {
-  const q = document.getElementById('lead-query').value;
-  if (!q) return;
-  const btn = document.getElementById('scan-btn');
-  btn.textContent = 'Scanning...'; btn.disabled = true;
-
-  try {
-    const resp = await fetch('/api/scan-leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})});
-    const d = await resp.json();
-    if (d.error) { document.getElementById('leads-results').innerHTML = `<div class="card"><p style="color:var(--red)">${d.error}</p></div>`; return; }
-
-    let html = `<div class="card" style="text-align:center">
-      <div style="font-size:1.2em;font-weight:800">${d.total} businesses found</div>
-      <div style="font-size:.82em;color:var(--muted)">${d.no_website} without own website (hot leads) | ${d.has_website} with website (potential redesign)</div>
-    </div>`;
-
-    d.leads.forEach(l => {
-      const isHot = !l.has_website;
-      const tagClass = isHot ? 'tag-high' : 'tag-med';
-      const tagText = isHot ? 'NO WEBSITE' : 'HAS WEBSITE';
-      html += `<div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div>
-            <div class="lead-name">${l.name}</div>
-            <div class="lead-detail">${l.url||'No website found'}</div>
-            <div class="lead-opp">${l.opportunity}</div>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center">
-            <span class="tag ${tagClass}">${tagText}</span>
-            ${l.url?`<button class="btn btn-ghost" style="padding:6px 10px;font-size:.7em" onclick="auditFromLead('${l.url}')">Audit</button>`:''}
-            <button class="btn btn-accent" style="padding:6px 10px;font-size:.7em" onclick="saveLead('${l.name.replace(/'/g,"\\'")}','${(l.url||'').replace(/'/g,"\\'")}')">Save Lead</button>
-          </div>
-        </div>
-      </div>`;
-    });
-    document.getElementById('leads-results').innerHTML = html;
-  } catch(e) {
-    document.getElementById('leads-results').innerHTML = `<div class="card"><p style="color:var(--red)">${e.message}</p></div>`;
-  } finally { btn.textContent = 'Scan'; btn.disabled = false; }
-}
-
-function auditFromLead(url) {
-  document.getElementById('audit-url').value = url;
-  document.querySelector('[onclick*="audit"]').click();
-  runAudit();
-}
-
-async function saveLead(name, url) {
-  await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({business:name,website:url,status:'new'})});
-  event.target.textContent = 'Saved!';
-  event.target.disabled = true;
-}
-
-async function loadSavedLeads() {
-  const resp = await fetch('/api/leads');
-  const leads = await resp.json();
-  const el = document.getElementById('saved-leads');
-  if (!leads.length) { el.innerHTML = '<div class="t-empty">No leads saved yet</div>'; return; }
-  let html = '';
-  leads.forEach(l => {
-    html += `<div class="lead-item">
-      <div><div class="lead-name">${l.business}</div><div class="lead-detail">${l.website||'No website'} | ${l.phone||'No phone'}</div></div>
-      <span class="tag tag-info">${l.status}</span>
-    </div>`;
-  });
-  el.innerHTML = html;
-}
+// Clock
+setInterval(()=>{document.getElementById('header-time').textContent=new Date().toLocaleTimeString()},1000);
 
 // Init
-loadMeetings();
+loadDashboard();
 </script>
 </body>
 </html>
