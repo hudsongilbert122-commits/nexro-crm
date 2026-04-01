@@ -113,6 +113,10 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)}
     <div class="nav-item" onclick="switchView('calls',this)"><span class="nav-icon">&#128222;</span><span>Call Assistant</span></div>
     <div class="nav-item" onclick="switchView('audit',this)"><span class="nav-icon">&#128269;</span><span>Site Auditor</span></div>
     <div class="nav-item" onclick="switchView('leads',this)"><span class="nav-icon">&#127919;</span><span>Find Leads</span></div>
+    <div class="nav-section">Money</div>
+    <div class="nav-item" onclick="switchView('money',this)"><span class="nav-icon">&#128176;</span><span>Money</span></div>
+    <div class="nav-section">Hosting</div>
+    <div class="nav-item" onclick="switchView('sites',this)"><span class="nav-icon">&#127760;</span><span>Sites</span></div>
     <div class="nav-section">Schedule</div>
     <div class="nav-item" onclick="switchView('meetings',this)"><span class="nav-icon">&#128197;</span><span>Meetings</span></div>
   </div>
@@ -241,6 +245,99 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)}
     </div>
 
     <!-- MEETINGS -->
+    <!-- MONEY -->
+    <div class="view" id="view-money">
+      <div class="stats-grid" id="money-stats">
+        <div class="stat-card"><div class="stat-num" style="color:var(--green)" id="m-paid">$0</div><div class="stat-label">Total Earned</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--yellow)" id="m-unpaid">$0</div><div class="stat-label">Unpaid</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--red)" id="m-expenses">$0</div><div class="stat-label">Expenses</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--accent)" id="m-profit">$0</div><div class="stat-label">Profit</div></div>
+      </div>
+
+      <div class="row">
+        <!-- Invoices -->
+        <div style="flex:2">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div class="card-title" style="margin:0">Invoices</div>
+              <button class="btn btn-accent btn-sm" onclick="showNewInvoice()">+ New Invoice</button>
+            </div>
+            <div id="invoices-list"><div class="t-empty">No invoices yet</div></div>
+          </div>
+        </div>
+
+        <!-- Expenses -->
+        <div>
+          <div class="card">
+            <div class="card-title">Add Expense</div>
+            <input id="exp-desc" placeholder="What for (e.g. domain name)">
+            <input id="exp-amount" type="number" placeholder="Amount ($)">
+            <select id="exp-cat">
+              <option value="domain">Domain</option>
+              <option value="hosting">Hosting</option>
+              <option value="tools">Tools/Software</option>
+              <option value="ads">Advertising</option>
+              <option value="other">Other</option>
+            </select>
+            <input id="exp-client" placeholder="Client (optional)">
+            <button class="btn btn-accent" style="width:100%" onclick="addExpense()">Add Expense</button>
+          </div>
+          <div class="card">
+            <div class="card-title">Recent Expenses</div>
+            <div id="expenses-list"><div class="t-empty">No expenses</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW INVOICE MODAL -->
+    <div class="modal-overlay" id="invoice-modal" onclick="if(event.target===this)closeInvModal()">
+      <div class="modal">
+        <div class="modal-title">New Invoice</div>
+        <input id="inv-client" placeholder="Client name">
+        <input id="inv-email" placeholder="Client email">
+        <input id="inv-due" type="date" placeholder="Due date">
+        <div id="inv-items">
+          <div class="row" style="margin-bottom:4px">
+            <input class="inv-item-desc" placeholder="Description (e.g. Website Redesign)" style="flex:2">
+            <input class="inv-item-amt" type="number" placeholder="$" style="flex:1">
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="addInvItem()" style="margin-bottom:12px">+ Add Line Item</button>
+        <textarea id="inv-notes" rows="2" placeholder="Notes (e.g. Payment via Venmo or Apple Pay)"></textarea>
+        <div class="row">
+          <button class="btn btn-accent" onclick="createInvoice()">Create Invoice</button>
+          <button class="btn btn-ghost" onclick="closeInvModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SITES -->
+    <div class="view" id="view-sites">
+      <!-- AI Site Builder -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">AI Site Builder</div>
+        <p style="font-size:.82em;color:var(--muted);margin-bottom:12px">Describe the website you want and I'll build it. Be specific — business name, services, colors, vibe.</p>
+        <textarea id="ai-prompt" rows="5" placeholder="e.g. Build a website for Joe's Plumbing in Portland OR. They do drain cleaning, water heaters, and leak repairs. Phone: 503-555-0147. Dark blue theme, professional, click-to-call button."></textarea>
+        <div class="row">
+          <input id="ai-site-name" placeholder="Site folder name (e.g. joes-plumbing)" style="margin:0">
+          <button class="btn btn-accent" onclick="buildAISite()" id="ai-build-btn">Build Website</button>
+        </div>
+        <div id="ai-build-status" style="margin-top:8px;font-size:.78em;color:var(--muted)"></div>
+      </div>
+
+      <!-- Existing Sites -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-size:.85em;color:var(--muted)" id="sites-count">0 sites</div>
+        <div class="row" style="flex:none;gap:6px">
+          <input id="new-site-name" placeholder="Client name (e.g. 3rd Avenue Salon)" style="margin:0;width:280px">
+          <button class="btn btn-accent" onclick="createSite()">+ New Site</button>
+        </div>
+      </div>
+      <div id="sites-list"></div>
+    </div>
+
+    <!-- MEETINGS -->
     <div class="view" id="view-meetings">
       <div class="row">
         <div class="card">
@@ -319,11 +416,13 @@ function switchView(id,el){
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('view-'+id).classList.add('active');
   if(el)el.classList.add('active');
-  const titles={dashboard:'Dashboard',pipeline:'Pipeline',clients:'Clients',calls:'Call Assistant',audit:'Site Auditor',leads:'Find Leads',meetings:'Meetings'};
+  const titles={dashboard:'Dashboard',pipeline:'Pipeline',clients:'Clients',calls:'Call Assistant',audit:'Site Auditor',leads:'Find Leads',money:'Money',sites:'Client Sites',meetings:'Meetings'};
   document.getElementById('view-title').textContent=titles[id]||id;
   if(id==='pipeline')loadPipeline();
   if(id==='clients')loadClients();
   if(id==='meetings')loadMeetings();
+  if(id==='sites')loadSites();
+  if(id==='money')loadMoney();
   if(id==='dashboard')loadDashboard();
 }
 
@@ -465,6 +564,7 @@ function copyPrompt(){navigator.clipboard.writeText(document.getElementById('pro
 // ═══ AUDIT ═══
 async function runAudit(){
   const url=document.getElementById('audit-url').value;if(!url)return;
+  if(!location.hostname.includes('localhost')){document.getElementById('audit-results').innerHTML='<div class="card" style="text-align:center;color:var(--yellow)">Site Auditor only works on localhost. Open HQ on your Mac to use this.</div>';return}
   const btn=document.getElementById('audit-btn');btn.textContent='...';btn.disabled=true;
   try{
     const d=await fetch('/api/audit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})}).then(r=>r.json());
@@ -480,6 +580,7 @@ async function runAudit(){
 // ═══ LEADS ═══
 async function scanLeads(){
   const q=document.getElementById('lead-q').value;if(!q)return;
+  if(!location.hostname.includes('localhost')){document.getElementById('leads-results').innerHTML='<div class="card" style="text-align:center;color:var(--yellow)">Lead Scanner only works on localhost. Open HQ on your Mac to use this.</div>';return}
   const btn=document.getElementById('scan-btn');btn.textContent='...';btn.disabled=true;
   try{
     const d=await fetch('/api/scan-leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})}).then(r=>r.json());
@@ -513,6 +614,200 @@ async function loadMeetings(){
 }
 async function completeMeeting(id){await fetch('/api/meetings/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});loadMeetings()}
 async function deleteMeeting(id){await fetch('/api/meetings/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});loadMeetings()}
+
+// ═══ MONEY ═══
+async function loadMoney(){
+  try{
+    const m=await fetch('/api/money').then(r=>r.json());
+    document.getElementById('m-paid').textContent='$'+m.total_paid.toLocaleString();
+    document.getElementById('m-unpaid').textContent='$'+m.total_unpaid.toLocaleString();
+    document.getElementById('m-expenses').textContent='$'+m.total_expenses.toLocaleString();
+    document.getElementById('m-profit').textContent='$'+m.profit.toLocaleString();
+  }catch(e){}
+
+  // Load invoices
+  try{
+    const invs=await fetch('/api/invoices').then(r=>r.json());
+    let html='';
+    invs.slice().reverse().forEach(i=>{
+      const statusCls=i.status==='paid'?'tag-hosting':i.status==='sent'?'tag-called':i.status==='overdue'?'tag-lead':'tag-mockup';
+      const payLink=location.hostname.includes('localhost')?`${location.origin}/api/invoices/pay/${i.id}`:`#`;
+      html+=`<div class="card" style="padding:12px 16px;margin-bottom:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <span style="font-weight:700;font-size:.9em">${i.number}</span>
+            <span class="tag ${statusCls}" style="margin-left:6px">${i.status.toUpperCase()}</span>
+            <div style="font-size:.78em;color:var(--muted);margin-top:2px">${i.client} &bull; Due: ${i.due_date||'Upon receipt'}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:1.1em;font-weight:800;color:var(--green)">$${i.total.toLocaleString()}</span>
+            ${i.status!=='paid'?`<button class="btn btn-green btn-sm" onclick="markPaid(${i.id})">Mark Paid</button>`:''}
+            <button class="btn btn-ghost btn-sm" onclick="copyInvLink(${i.id})">Copy Link</button>
+            <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="deleteInvoice(${i.id})">Del</button>
+          </div>
+        </div>
+      </div>`;
+    });
+    document.getElementById('invoices-list').innerHTML=html||'<div class="t-empty">No invoices</div>';
+  }catch(e){}
+
+  // Load expenses
+  try{
+    const exps=await fetch('/api/expenses').then(r=>r.json());
+    let html='';
+    exps.slice().reverse().slice(0,10).forEach(e=>{
+      html+=`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.03);font-size:.82em">
+        <div><span style="font-weight:600">${e.description}</span><br><span style="font-size:.72em;color:var(--muted)">${e.category} ${e.client?'&bull; '+e.client:''}</span></div>
+        <div style="display:flex;align-items:center;gap:6px"><span style="color:var(--red);font-weight:700">-$${e.amount}</span>
+        <button class="btn btn-ghost" style="padding:2px 6px;font-size:.65em" onclick="deleteExpense(${e.id})">x</button></div>
+      </div>`;
+    });
+    document.getElementById('expenses-list').innerHTML=html||'<div class="t-empty">No expenses</div>';
+  }catch(e){}
+}
+
+function showNewInvoice(){document.getElementById('invoice-modal').classList.add('active')}
+function closeInvModal(){document.getElementById('invoice-modal').classList.remove('active')}
+
+function addInvItem(){
+  const container=document.getElementById('inv-items');
+  const div=document.createElement('div');
+  div.className='row';div.style.marginBottom='4px';
+  div.innerHTML='<input class="inv-item-desc" placeholder="Description" style="flex:2"><input class="inv-item-amt" type="number" placeholder="$" style="flex:1">';
+  container.appendChild(div);
+}
+
+async function createInvoice(){
+  const descs=document.querySelectorAll('.inv-item-desc');
+  const amts=document.querySelectorAll('.inv-item-amt');
+  const items=[];
+  descs.forEach((d,i)=>{
+    const desc=d.value;const amt=parseFloat(amts[i]?.value)||0;
+    if(desc&&amt)items.push({description:desc,amount:amt});
+  });
+  if(!items.length){alert('Add at least one line item');return}
+
+  await fetch('/api/invoices',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    client:document.getElementById('inv-client').value,
+    email:document.getElementById('inv-email').value,
+    due_date:document.getElementById('inv-due').value,
+    items,
+    notes:document.getElementById('inv-notes').value||'Payment via Venmo (@HudsonGilbert) or Apple Pay',
+  })});
+  closeInvModal();
+  ['inv-client','inv-email','inv-due','inv-notes'].forEach(id=>document.getElementById(id).value='');
+  document.querySelectorAll('.inv-item-desc').forEach(d=>d.value='');
+  document.querySelectorAll('.inv-item-amt').forEach(a=>a.value='');
+  loadMoney();
+}
+
+async function markPaid(id){
+  await fetch('/api/invoices/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,status:'paid'})});
+  loadMoney();loadDashboard();
+}
+
+function copyInvLink(id){
+  const link=location.origin+'/api/invoices/pay/'+id;
+  navigator.clipboard.writeText(link);
+  alert('Invoice link copied! Send to client via text/email.');
+}
+
+async function deleteInvoice(id){
+  if(!confirm('Delete this invoice?'))return;
+  await fetch('/api/invoices/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  loadMoney();
+}
+
+async function addExpense(){
+  const g=id=>document.getElementById(id).value;
+  await fetch('/api/expenses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    description:g('exp-desc'),amount:parseFloat(g('exp-amount'))||0,category:g('exp-cat'),client:g('exp-client')
+  })});
+  ['exp-desc','exp-amount','exp-client'].forEach(id=>document.getElementById(id).value='');
+  loadMoney();
+}
+
+async function deleteExpense(id){
+  await fetch('/api/expenses/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  loadMoney();
+}
+
+// ═══ AI SITE BUILDER ═══
+async function buildAISite(){
+  const prompt=document.getElementById('ai-prompt').value;
+  const folder=document.getElementById('ai-site-name').value.trim().toLowerCase().replace(/\s+/g,'-').replace(/'/g,'');
+  if(!prompt||!folder){alert('Enter a prompt and folder name');return}
+  if(!location.hostname.includes('localhost')){alert('Site builder only works on localhost.');return}
+
+  const btn=document.getElementById('ai-build-btn');
+  const status=document.getElementById('ai-build-status');
+  btn.textContent='Building...';btn.disabled=true;
+  status.textContent='Generating website from your prompt... this may take 30-60 seconds.';
+  status.style.color='var(--accent2)';
+
+  try{
+    const r=await fetch('/api/sites/build',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,folder})}).then(r=>r.json());
+    if(r.error){status.textContent='Error: '+r.error;status.style.color='var(--red)';return}
+    status.innerHTML=`Site built! <a href="${r.preview}" target="_blank" style="color:var(--green);font-weight:700">Preview it here</a>`;
+    status.style.color='var(--green)';
+    loadSites();
+  }catch(e){
+    status.textContent='Error: '+e.message;status.style.color='var(--red)';
+  }finally{btn.textContent='Build Website';btn.disabled=false}
+}
+
+// ═══ SITES ═══
+async function loadSites(){
+  const sites=await fetch('/api/sites').then(r=>r.json());
+  document.getElementById('sites-count').textContent=sites.length+' sites';
+  let html='';
+  sites.forEach(s=>{
+    const statusTag=s.status==='live'?'<span class="tag tag-hosting">LIVE</span>':'<span class="tag tag-lead">LOCAL</span>';
+    const url=s.url?`<a href="${s.url}" target="_blank" style="color:var(--accent2);font-size:.78em;text-decoration:none">${s.url}</a>`:'<span style="font-size:.78em;color:var(--muted)">Not deployed yet</span>';
+    const previewUrl=`/sites/${s.folder}/`;
+    html+=`<div class="card" style="padding:16px 20px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:700;font-size:.95em">${s.name} ${statusTag}</div>
+          <div style="margin-top:4px">${url}</div>
+          <div style="font-size:.72em;color:var(--muted);margin-top:2px">Folder: /client-sites/${s.folder}/</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <a href="${previewUrl}" target="_blank" class="btn btn-ghost btn-sm">Preview</a>
+          <button class="btn btn-accent btn-sm" onclick="deploySite('${s.folder}')">Deploy to Cloudflare</button>
+          <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="deleteSite('${s.folder}')">Delete</button>
+        </div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('sites-list').innerHTML=html||'<div class="t-empty">No client sites yet. Create one above or build one in /Users/mvsd/client-sites/</div>';
+}
+
+async function createSite(){
+  const name=document.getElementById('new-site-name').value;
+  if(!name)return;
+  await fetch('/api/sites/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});
+  document.getElementById('new-site-name').value='';
+  loadSites();
+}
+
+async function deploySite(folder){
+  if(!location.hostname.includes('localhost')){alert('Deploy only works on localhost. Open HQ on your Mac.');return}
+  const btn=event.target;btn.textContent='Deploying...';btn.disabled=true;
+  try{
+    const r=await fetch('/api/sites/deploy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({folder})}).then(r=>r.json());
+    if(r.error){alert('Deploy failed: '+r.error);return}
+    alert('Deployed! Live at: '+r.url);
+    loadSites();
+  }catch(e){alert('Error: '+e.message)}
+  finally{btn.textContent='Deploy to Cloudflare';btn.disabled=false}
+}
+
+async function deleteSite(folder){
+  if(!confirm('Delete site record? (files stay on disk)'))return;
+  await fetch('/api/sites/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({folder})});
+  loadSites();
+}
 
 // Clock
 setInterval(()=>{document.getElementById('header-time').textContent=new Date().toLocaleTimeString()},1000);
